@@ -4,10 +4,9 @@
 ; defaults that show an integration with the `ikemen1` screenpack at a 
 ; 1280x720 resolution.
 ; 
-; Three sections:
-; - [Dojo] - all elements and settings shared between Trials and Tutorial modes.
-; - [Trials Mode] - elements and settings exclusive to the Trials Mode.
-; - [Tutorial Mode] - elements and settings exclusive to the Tutorial Mode.
+; [Dojo] holds every element and setting, shared between Trials and Tutorial
+; modes. Some parameters have a .trials or .tutorial appendix if they are 
+; specific to that mode.
 ;
 ; Key names are mode-neutral (title, steps, counter, menu, ...). If you are
 ; migrating from the legacy Trials Mode, older spellings are still read, 
@@ -50,8 +49,13 @@ fadeout.col = {0, 0, 0}
 fadeout.anim = -1
 
 ; TITLE OPTIONS -------------------------------------------------------
-; TITLE options can be specified for both vertical and horizontal layouts simultaneously.
-; Sets the position, font, scale, and background for the title of the current trial or tutorial.
+; Sets the position, font, scale, and background for the title of the 
+; current trial or tutorial.
+;
+; title.<layout>.anchor - left | center | right - which edge of the screen the title is anchored to. Enables consistent position regardless of aspect ratio.
+; title.<layout>.text.* - text options for the title, including font, scale, and color.
+; title.<layout>.bg.* - background options for the title, including sprite, animation, scale, and layer.
+; title.<layout>.front.* - foreground options for the title, including sprite, animation, scale, and layer.
 ; TITLE VERTICAL ------------------------------------------------------
 title.vertical.anchor = left
 title.vertical.pos = 140,190
@@ -60,6 +64,8 @@ title.vertical.text.offset = 0,-25
 title.vertical.text.font = 1,0,1, 255, 200, 100
 title.vertical.text.scale = 2,2
 title.vertical.text.font.height = -1
+title.vertical.text.text.trials = "Trial: %s"
+title.vertical.text.text.tutorial = "Lesson: %s"
 
 title.vertical.bg.offset = 0, 0
 title.vertical.bg.spr = 
@@ -84,6 +90,8 @@ title.horizontal.text.offset = 0,-25
 title.horizontal.text.font = 1,0,1, 255, 200, 100
 title.horizontal.text.scale = 2,2
 title.horizontal.text.font.height = -1
+title.horizontal.text.text.trials = "Trial: %s"
+title.horizontal.text.text.tutorial = "Lesson: %s"
 
 title.horizontal.bg.offset = 0, 0
 title.horizontal.bg.spr = 
@@ -107,9 +115,9 @@ title.horizontal.front.layerno = 0
 ; steps.<layout>.anchor: left | center | right - which edge of the screen the steps are anchored to. 
 ; steps.<layout>.pos: local origin from which steps are drawn. Other elements have their own origin specifications.
 ; steps.<layout>.spacing: spacing between steps. For horizontal layout, the second argument determines the spacing between rows.
-; steps.<layout>.window. ...: X1,Y1,X2,Y2: display window for steps--will create automated scrolling or line returns, depending on the layout of choice
+; steps.<layout>.window.*: X1,Y1,X2,Y2: display window for steps--will create automated scrolling or line returns, depending on the layout of choice. Two different values, withtextbox or withouttextbox, are provided to allow for a textbox to be displayed on the screen at the same time as the steps. 
 ; steps.horizontal.padding: horizontal layouts only - padding between glyphs and edges of the background element along the x (horizontal) axis.
-; steps.<layout>.bg. ...: optional background displayed behind all other step text, background elements, etc.
+; steps.<layout>.bg.* : optional background displayed behind all other step text, background elements, etc.
 ; STEPS VERTICAL ------------------------------------------------------
 steps.vertical.anchor = left
 steps.vertical.pos = 140,190
@@ -314,7 +322,8 @@ completedstep.horizontal.glyphs.palfx.color = 0
 ; completedstep.horizontal.glyphs.palfx.add = 0, 0, 0
 
 ; GLYPHS -------------------------------------------------------------------
-; GLYPHS options can be specified for both vertical and horizontal layouts simultaneously, for Trials and Tutorial Modes.
+; GLYPHS options can be specified for both vertical and horizontal layouts 
+; simultaneously, for Trials and Tutorial Modes.
 ;
 ; glyphs.<layout>.offset: x,y offset from the current step's position
 ; glyphs.<layout>.scale: x,y scale for glyphs
@@ -340,26 +349,43 @@ glyphs.horizontal.align = 0
 ; counter shows the current trial or tutorial number
 ; totaltimer shows the total time for the trial or tutorial. It is erased if the pause menu is used to skip or rewind.
 ; currenttimer shows the time spent on the current trial or tutorial attempt.
+;
+; Includes string options for Trials and Tutorial modes.
 ; --------------------------------------------------------------------------
 counter.anchor = left
 counter.pos = 10,690
 counter.font = 1,0,1
 counter.scale = 2,2
 counter.font.height = -1
+counter.text.trials = "Trial %s of %t"
+counter.text.tutorial = "Lesson %s of %t"
+counter.allclear.text.trials = "All Trials Clear"
+counter.allclear.text.tutorial = "All Lessons Clear"
+counter.nodata.text.trials = "No Trials Data Found"
+counter.nodata.text.tutorial = "No lessons for this character"
 
 totaltimer.anchor = right
 totaltimer.pos	= 1270,690
 totaltimer.font = 1,0,-1
 totaltimer.scale = 2,2
 totaltimer.font.height = -1
+totaltimer.text.trials = "Trial Timer: %s"
+totaltimer.text.tutorial = "Total Time: %s"
 
 currenttimer.anchor = right
 currenttimer.pos = 1270,710
 currenttimer.font = 1,0,-1
 currenttimer.scale = 2,2
 currenttimer.font.height = -1
+currenttimer.text.trials = "Current Trial: %s"
+currenttimer.text.tutorial = "Lesson Time: %s"
 
 ; RESET REMINDER AND SWITCH ------------------------------------------
+; Enables the user to reset the player and dummy position to center 
+; stage (or specified trials position) when the desired keys are 
+; pressed simultaneously. A reminder text is displayed on the screen 
+; to inform the user of this functionality.
+;
 ; reset.enabled allows the user to reset the player and dummy position to center stage (or specified trials position) when the desired keys are pressed simultaneously
 ; reset.buttonpress: specify key combination for the user to reset the trial position
 ; reset.text displays a string that reminds the player they can reset the trial position with the specified key input
@@ -374,18 +400,18 @@ reset.text.font.height = -1
 reset.text.text = "Hit d + w to reset position"
 
 ; TEXT BOX ----------------------------------------------------------
-; A textbox can accompany each trial or tutorial if it is specified within the trials or tutorial definition file.
-; Note that this is not the instructions, which are defined later.
+; A textbox can accompany each trial or tutorial if it is specified 
+; within the trials or tutorial definition file. Note that this is 
+; not the instructions, which are defined later.
 ;
 ; textbox.anchor: left | center | right - which edge of the screen the textbox is anchored to (default: left).
 ; textbox.pos: local origin from which other textbox elements are drawn. 
-; textbox.text.<options>: specify text window, offset, font type, and drawspeed
-; textbox.title.<options>: specify text, offset, font type, scale
-; textbox.overlay.<options>: draw an overlay behind any other bg, text or front element
-; textbox.bg.<options>: optional background displayed behind text but over overlay; standard options for background elements, etc.
-; textbox.front.<options>: optional background displayed in front of text; standard options for background elements, etc.
-; textbox.portrait.<options>: allows a portrait to be drawn with or in the textbox. One portrait for every
-;   step: spr (group, number), offset, window, facing and scale. Leave spr blank for none.
+; textbox.text.*: specify text window, offset, font type, and drawspeed
+; textbox.title.*: specify text, offset, font type, scale
+; textbox.overlay.*: draw an overlay behind any other bg, text or front element
+; textbox.bg.*: optional background displayed behind text but over overlay; standard options for background elements, etc.
+; textbox.front.*: optional background displayed in front of text; standard options for background elements, etc.
+; textbox.portrait.*: allows a portrait to be drawn with or in the textbox. One portrait for every step: spr (group, number), offset, window, facing and scale.
 ; textbox.portrait.source: "system" | "char" - whether the portrait is drawn from the system.sff or the character's own sff (default: "char")
 ; --------------------------------------------------------------------------
 textbox.visible = true
@@ -434,8 +460,16 @@ textbox.portrait.facing = 1
 textbox.portrait.scale = 1.5, 1.5
 
 ; SUCCESS BANNER -----------------------------------------------------------
-; success.snd is read from dojo.snd when the module ships one, otherwise from the
-; screenpack's system.snd. See "WHERE SPRITES AND SOUNDS COME FROM" near the top.
+; Banner displayed when a trial or tutorial is completed successfully. The 
+; banner is displayed for a set amount of time, and can be accompanied by a 
+; sound effect.
+;
+; success.anchor: left | center | right - which edge of the screen the banner is anchored to (default: center).
+; success.pos: local origin from which other banner elements are drawn.
+; success.snd: sound effect played when the banner is displayed. 
+; success.text.*: specify text, offset, font type, scale, and display time
+; success.bg.*: optional background displayed behind text; standard options for background elements, etc.
+; success.front.*: optional foreground displayed in front of text; standard options for foreground elements, etc.
 ; --------------------------------------------------------------------------
 success.anchor = center
 success.pos	= 640,360
@@ -463,8 +497,16 @@ success.front.displaytime = -1
 success.front.layerno = 0
 
 ; ALL CLEAR BANNER ---------------------------------------------------------
-; allclear.snd comes from the same place success.snd does - dojo.snd if the module ships
-; one, the screenpack's system.snd if it does not.
+; Banner displayed when all trials or tutorials are completed successfully. 
+; The banner is displayed for a set amount of time, and can be accompanied 
+; by a sound effect.
+;
+; allclear.anchor: left | center | right - which edge of the screen the banner is anchored to (default: center).
+; allclear.pos: local origin from which other banner elements are drawn.
+; allclear.snd: sound effect played when the banner is displayed.
+; allclear.text.*: specify text, offset, font type, scale, and display time
+; allclear.bg.*: optional background displayed behind text; standard options for background elements, etc.
+; allclear.front.*: optional foreground displayed in front of text; standard options for foreground elements, etc.
 ; --------------------------------------------------------------------------
 allclear.anchor = center
 allclear.pos = 640,360
@@ -492,26 +534,25 @@ allclear.front.displaytime = -1
 allclear.front.layerno = 0
 
 ; INSTRUCTION PAGES --------------------------------------------------------
-; A trial's page.N.title / page.N.text, shown when the trial is entered and again
-; from the pause menu's Show Instructions. Play is held while they are up. The menu's done key turns
+; Shown when the trial is entered or whenrom the pause menu's Show 
+; Instructions. Play is held while they are up. The menu's done key turns
 ; the page (or finishes the typing), its cancel key goes back one.
-; instructions.pos is the block's centre; everything else is offset from it.
-; instructions.title.text: %s is the page title (the trial name when the page has none), %n the
-;   trial name.
-; instructions.text.window: x1,y1,x2,y2 from pos; the body wraps inside it. Write \n in a page's
-;   text for a line break.
+;
+; instructions.pos is the page elements' origin; everything else is offset from it.
+; instructions.overlay.*: draw an overlay behind any other bg, text or front element
+; instructions.bg.*: background displayed behind text but over overlay; standard options for background elements, etc.
+; instructions.title.*: font, scale, color, height, etc. for the title text
+; instructions.text.*: font, scale, color, height, etc. for the body text
+; instructions.page.*: font, scale, color, height, etc. for the page number text
+; instructions.portrait.*: a portrait drawn with the pages, the way textbox.portrait is drawn with the textbox. spr or anim, offset from pos, scale, facing, layerno. A page can show its own with page.N.portrait.spr / .anim / .source, which replace the spr and anim given here. Source: "system" takes spr and anim from the module's own sprites and actions; "char" takes them from P1's own sff and air.
+; instructions.prompt.*: font, scale, color, height, etc. for the prompt text
+; instructions.front.*: optional foreground displayed in front of text; standard options for foreground elements, etc.
+; 
+; Parameters worth noting:
 ; instructions.text.drawspeed: frames per character as the text types out; 0 shows it at once.
-; instructions.page.text: %s is this page, %t the page count. Not drawn for a single page.
 ; instructions.snd: played when the pages open (dojo.snd if shipped, else system.snd).
-; instructions.page.snd: played each time a page is shown, the first one included, from the same
-;   place. A page can play its own instead with page.N.snd.
-; instructions.portrait.<options>: a portrait drawn with the pages, the way textbox.portrait is drawn
-;   with the textbox. spr or anim, offset from pos, scale, facing, layerno. A page can show its own
-;   with page.N.portrait.spr / .anim / .source, which replace the spr and anim given here.
-;   source: "system" takes spr and anim from the module's own sprites and actions (see WHERE SPRITES
-;     AND SOUNDS COME FROM); "char" takes them from P1's own sff and air.
-;   window: x1,y1,x2,y2 from the portrait's position to clip it to; all zero leaves it unclipped.
-;   Leave spr blank and anim at -1 for no portrait unless a page asks for one.
+; instructions.page.snd: played each time a page is shown, the first one included, from the same place. A page can play its own instead with page.N.snd.
+; instructions.portrait.*: a portrait drawn with the pages, the way textbox.portrait is drawn with the textbox. spr or anim, offset from pos, scale, facing, layerno. A page can show its own with page.N.portrait.spr / .anim / .source, which replace the spr and anim given here. Source: "system" takes spr and anim from the module's own sprites and actions; "char" takes them from P1's own sff and air.
 ; --------------------------------------------------------------------------
 instructions.pos = 640,360
 instructions.snd = -1,0
@@ -573,13 +614,12 @@ instructions.front.anim = -1
 instructions.front.layerno = 2
 
 ; HINT ---------------------------------------------------------------------
-; A trial's hint, shown once the player has failed it hintafter times (from the
-; start when hintafter is 0), while the Hints option is on. A failure is an attempt that got
-; partway and was dropped, or - in a blocking trial - being hit instead of blocking.
-; hint.text.text: %s is the hint. hint.text.window: x1,y1,x2,y2 from pos to wrap in; all zero
-;   leaves it on one line.
+; Displayed when the player has failed a trial or lesson hintafter times, 
+; pointing them at the hint text. 
+;
+; hint.text.*: specify text, offset, font type, scale, and display time
+; hint.bg.*: optional background displayed behind text; standard options for background elements, etc.
 ; --------------------------------------------------------------------------
-hint.visible = true
 hint.pos = 640,640
 
 hint.text.offset = 0,0
@@ -595,10 +635,13 @@ hint.bg.anim = -1
 hint.bg.layerno = 0
 
 ; DEMONSTRATION -------------------------------------------------------------
-; demo.*: shown while the CPU plays a trial's demoscript (pause menu: Watch Demo). The player's
-;   controller is switched off for it; the menu's done or cancel key ends it early.
-; demoprompt.*: shown once the player has failed a trial demoafter times, pointing them
-;   at Watch Demo. Set demoprompt.text.text to "" to leave it out.
+; When a recorded demonstration is available and is being played, these UI 
+; elements are drawn. 
+;
+; demo.text.*: specify text, offset, font type, scale, and display time to indicate that a demo is playing
+; demo.bg.*: background displayed behind text; standard options for background elements, etc.
+; demoprompt.*: shows text when demoafter has been specified - lets the player know there is a demo they can watch
+; demoonlyprompt.*: shows text while a demo plays out during a lesson when TutorialDemonstrationOnly = true
 ; --------------------------------------------------------------------------
 demo.pos = 640,90
 
@@ -614,15 +657,12 @@ demo.bg.anim = -1
 demo.bg.layerno = 0
 
 demoprompt.pos = 640,600
-
 demoprompt.text.offset = 0,0
 demoprompt.text.font = 1,0,0, 120, 200, 255
 demoprompt.text.scale = 2,2
 demoprompt.text.font.height = -1
 demoprompt.text.text = "Stuck? Pause and pick Watch Demo."
 
-; demoonlyprompt.*: the controls, shown under the demo with config.ini's
-;   TutorialDemonstrationsOnly = true. text.last replaces text.text on the last lesson.
 demoonlyprompt.pos = 640,600
 demoonlyprompt.text.offset = 0,0
 demoonlyprompt.text.font = 1,0,0, 120, 200, 255
@@ -632,8 +672,14 @@ demoonlyprompt.text.text = "Press any button: next lesson"
 demoonlyprompt.text.last = "Press any button: lesson list"
 
 ; REPETITION COUNTER -------------------------------------------------------
-; Drawn for trials with repeat above 1. %s is the clears made, %t the clears needed.
-; repcounter.snd plays on each clear short of the last (the last gets the success banner).
+; Displayed for lessons / tutorials that require repetitions to complete. It
+; shows the current repetition and the total number of repetitions, e.g. 
+; "2 / 5" for the second of five repetitions.
+;
+; repcounter.pos: x,y position of the counter on the screen
+; repcounter.snd: sound effect played when the counter is incremented
+; repcounter.text.*: specify text, offset, font type, scale, and display time
+; repcounter.bg.*: background displayed behind text; standard options for background elements, etc.
 ; --------------------------------------------------------------------------
 repcounter.pos = 640,120
 repcounter.snd = -1,0
@@ -650,28 +696,32 @@ repcounter.bg.anim = -1
 repcounter.bg.layerno = 0
 
 ; TRIAL SELECT MENU --------------------------------------------------------
-; The menu of the character's trials, shown when the match loads and again whenever the player
-; picks "Trials List" from the pause menu. It is drawn by the module, so everything about it is
-; configured here rather than in the screenpack's [Trials Pause Menu] section.
+; Graphical elements for trial or tutorial selection. The menu is drawn over
+; the game screen, and the player can scroll through the list of trials or 
+; tutorials. Trials or tutorials are filtered by chapters or difficulty, and
+; the current filter is displayed in a header above the list. Largely follows
+; the same structure as other menus.
 ;
-; Rows are laid out from menu.pos, menu.spacing apart, menu.visibleitems at a
-; time. A row is one of three kinds, each with its own text and background:
-;   header - the difficulty filter, shown only when the character has more than one to cycle
-;   item   - a trial. Uses .active when the cursor is on it, .selected for the trial in play
-;   (the section's own tail items, "Back" among them, are drawn as plain items)
-;
-; Every bg/front/cursor/status element takes the usual spr, anim, offset, scale, facing,
-; displaytime and layerno parameters. Leave spr empty and anim at -1 to draw nothing.
+; menu.anchor: left | center | right - which edge of the screen the menu is anchored to (default: center).
+; menu.pos: local origin from which other menu elements are drawn.
+; menu.layerno: which layer the menu is drawn on.
+; menu.spacing: x,y spacing between rows in the menu
+; menu.visibleitems: how many rows are drawn at once, the rest are scrolled offscreen
+; menu.window: x1,y1,x2,y2 window for the menu.
+; menu.bg.*: background displayed behind the menu; standard options for background elements, etc.
+; menu.front.*: foreground displayed in front of the menu; standard options for foreground elements
+; menu.overlay.*: draw an overlay behind any other bg, text or front element
+; menu.title.*: font, scale, color, height, etc. for the title text
+; menu.headerdisplay: default | sidebyside - whether the filter header is a single banner or all filters laid out side by side
+; menu.header.*: font, scale, color, height, etc. for the filter header
+; menu.item.*: font, scale, color, height, etc. for the rows in the menu, including the active row and the selected row
 ; --------------------------------------------------------------------------
-; menu.layerno is the layer every element in this block sits on unless it names its own.
-; The menu covers a live match, so it defaults to 2 rather than sharing layer 0 with the HUD.
-menu.layerno = 2
-; The rows are a centred block, so the whole menu travels as one with the middle of the screen.
 menu.anchor = center
 menu.pos = 320,240
+menu.layerno = 2
+
 menu.spacing = 0,26
 menu.visibleitems = 9
-; menu.window clips every row's text to this rectangle. Leave unset for no clipping.
 menu.window = 
 
 menu.bg.offset = 0,-40
@@ -690,37 +740,19 @@ menu.front.facing = 1
 menu.front.displaytime = -1
 menu.front.layerno = 0
 
-; menu.overlay dims whatever is behind the menu. Set visible to false to leave the match visible.
-; alpha is source,destination, the same as every other overlay in the engine: 0,128 halves what is
-; behind it. Raising the first number adds col to the picture rather than dimming it.
 menu.overlay.visible = true
 menu.overlay.window = 0,0,1280,720
 menu.overlay.col = 0,0,0
 menu.overlay.alpha = 0,64
 menu.overlay.layerno = 0
 
-; TITLE --------------------------------------------------------------------
 menu.title.offset = 320,-52
 menu.title.font = 1,0,0, 255, 255, 255
 menu.title.scale = 2,2
 menu.title.font.height = -1
+menu.title.text.trials = "Trial Selection"
+menu.title.text.tutorial = "Lessons"
 
-; FILTER HEADER ------------------------------------------------------------
-; The difficulty filter the player cycles with left and right, and how many of it are cleared.
-; It is pinned: menu.header.offset places it relative to menu.pos and it stays there
-; while the rows scroll underneath. The text and value offsets are relative to the banner.
-;
-; menu.headerdisplay picks the shape:
-;   default    - one banner, naming the filter on show. Arrows mark that there are others.
-;   sidebyside - every filter laid out at menu.header.spacing apart, the one on show
-;                wearing the menu.header.active elements below.
-;
-; menu.header.active.* styles the filter on show. It inherits from the plain header
-; elements, so leaving it out means both look the same - which is what "default" has always
-; done, and what makes side by side need a highlight of its own before it reads.
-;
-; menu.header.value.text formats the tally; "" leaves it off, which side by side often
-; wants once six of them are on one line.
 menu.headerdisplay = default
 menu.header.offset = 0, -26
 menu.header.spacing = 150,0
@@ -746,7 +778,6 @@ menu.header.bg.facing = 1
 menu.header.bg.displaytime = -1
 menu.header.bg.layerno = 0
 
-; ROWS ---------------------------------------------------------------------
 menu.item.text.offset = 0,0
 menu.item.text.font = 1,0,1, 190, 190, 190
 menu.item.text.scale = 2,2
@@ -820,8 +851,6 @@ menu.item.active.bg.layerno = 0
 ;   menu.header.expert.bg.spr = 6550,0
 ; --------------------------------------------------------------------------
 
-; CURSOR -------------------------------------------------------------------
-; Drawn on the active row, under its text.
 menu.cursor.offset = 0,0
 menu.cursor.spr = 
 menu.cursor.anim = -1
@@ -831,12 +860,9 @@ menu.cursor.displaytime = -1
 menu.cursor.layerno = 0
 
 ; CLEAR MARKER -------------------------------------------------------------
-; Whether a trial has been cleared, shown at menu.status.offset from the row's origin.
-; Name a sprite or an anim and it is drawn there; leave both unset and the .text label is drawn
-; instead. That is the swap: point status.cleared.spr at your own sprite and it replaces the
-; "CLEAR" text. Set a state's text to "" and leave its art unset to show nothing for that state.
-; Only one of the two is ever drawn, so .scale applies to whichever it is - size it for your
-; sprite once you name one.
+; Whether a trial has been cleared, shown at menu.status.offset from the 
+; row's origin. 
+; ------------------------------------------------------------------------
 menu.status.offset = 500,0
 menu.status.cleared.offset = 0,0
 menu.status.cleared.spr = 
@@ -872,7 +898,9 @@ menu.status.locked.font = 1,0,1, 110, 110, 110
 menu.status.locked.font.height = -1
 
 ; BEST TIME ----------------------------------------------------------------
-; %s is the best clear time. Set text to "" to leave times off the menu entirely.
+; %s is the best clear time. Set text to "" to leave times off the menu 
+; entirely.
+; ------------------------------------------------------------------------
 menu.besttime.offset = 640,0
 menu.besttime.font = 1,0,-1, 190, 190, 190
 menu.besttime.scale = 2,2
@@ -880,10 +908,9 @@ menu.besttime.font.height = -1
 menu.besttime.text = "%s"
 
 ; SCROLL ARROWS ------------------------------------------------------------
-; Shown when the list runs past menu.visibleitems in that direction. Offsets are relative
-; to menu.pos. Like the clear marker, each arrow takes either art or a label: name a sprite
-; or an anim and it is drawn, leave both unset and .text is drawn instead. Only one of the two is
-; ever drawn, so .scale applies to whichever it is. Set .text to "" with no art to hide an arrow.
+; Shown when the list runs past menu.visibleitems in that direction. Offsets 
+; are relative to menu.pos. 
+; ------------------------------------------------------------------------
 menu.arrow.up.offset = 660, 0
 menu.arrow.up.spr = 
 menu.arrow.up.anim = 65510
@@ -904,34 +931,6 @@ menu.arrow.down.layerno = 0
 menu.arrow.down.text = 
 menu.arrow.down.font = 
 menu.arrow.down.font.height = 
-
-; --------------------------------------------------------------------------
-; MODE SECTIONS
-; Each is laid over [Dojo] for its own modes. Only the keys listed differ from the shared look;
-; add any [Dojo] key to style that mode apart.
-; --------------------------------------------------------------------------
-
-[Trials Mode]
-; Trials.
-title.vertical.text.text = "Trial: %s"
-title.horizontal.text.text = "Trial: %s"
-counter.text = "Trial %s of %t"
-counter.allclear.text = "All Trials Clear"
-counter.nodata.text = "No Trials Data Found"
-totaltimer.text = "Trial Timer: %s"
-currenttimer.text = "Current Trial: %s"
-menu.title.text = "Trial Selection"
-
-[Tutorial Mode]
-; The Game Tutorial and Character Guides.
-title.vertical.text.text = "Lesson: %s"
-title.horizontal.text.text = "Lesson: %s"
-counter.text = "Lesson %s of %t"
-counter.allclear.text = "All Lessons Clear"
-counter.nodata.text = "No lessons for this character"
-totaltimer.text = "Total Time: %s"
-currenttimer.text = "Lesson Time: %s"
-menu.title.text = "Lessons"
 
 ; ANIMATIONS -------------------------------------------------------------
 ; Actions for "anim" parameters in any section. Sprite numbers refer to dojo.sff.

@@ -655,10 +655,45 @@ local function f_overlayUI(base, over)
 	return base
 end
 
+-- Per-mode keys: a key ending in .trials or .tutorial (counter.text.trials) is used in that profile only,
+-- in place of the plain key. The def is read with keepMeta so a plain key and its variants can sit side by
+-- side: the engine keeps the plain value as __value once a variant turns it into a table. This pass picks
+-- the profile's variant, falls back to __value, and drops the loader's __order / __value bookkeeping.
+dojo.t_modeSuffixes = {trials = true, tutorial = true}
+local function f_resolveModeKeys(node, id)
+	if type(node) ~= 'table' then
+		return node
+	end
+	local hasVariant = false
+	for k in pairs(dojo.t_modeSuffixes) do
+		if node[k] ~= nil then
+			hasVariant = true
+			break
+		end
+	end
+	if hasVariant then
+		if node[id] ~= nil then
+			return f_resolveModeKeys(node[id], id)
+		end
+		return node.__value
+	end
+	node.__order = nil
+	node.__value = nil
+	for k, v in pairs(node) do
+		node[k] = f_resolveModeKeys(v, id)
+	end
+	return node
+end
+
 -- Build a profile's UI root: [Dojo] base, profile section over it; [Options] own behaviour, the def only styles.
 local function f_prepareUI(p)
 	local path = modulePath .. dojo.uiDef
-	local ok, ini = pcall(loadIni, path)
+	local ok, ini = pcall(loadIni, path, true, true)
+	if ok and type(ini) == 'table' then
+		for sec, t in pairs(ini) do
+			ini[sec] = f_resolveModeKeys(t, p.id)
+		end
+	end
 	if not ok or type(ini) ~= 'table' then
 		print('Dojo: could not read ' .. path .. '; the ' .. p.label .. ' UI falls back to defaults.')
 		ini = {}
@@ -2983,7 +3018,7 @@ end
 -- Gated file: a lesson is locked until the previous lesson from the same file is cleared.
 function dojo.f_isLocked(index, arr, ref)
 	arr = arr or (dojo.data ~= nil and dojo.data.lessons or nil)
-	-- Nothing is ever cleared in demonstrations-only, so nothing could ever open.
+	-- Demonstrations-only never locks: every lesson is open to be watched in any order.
 	if arr == nil or arr[index] == nil or not arr[index].gated or dojo.f_demoOnly() then
 		return false
 	end
@@ -4163,7 +4198,6 @@ local function f_uiTeach()
 
 	local hint = f_node(tm, 'hint')
 	if type(hint.pos) ~= 'table' then hint.pos = {cx, dojo.mtlcy - 40} end
-	if hint.visible == nil then hint.visible = true end
 	artNode(f_node(hint, 'bg'))
 	textNode(f_node(hint, 'text'), '%s')
 	local hw = f_node(hint, 'text')
@@ -4456,7 +4490,7 @@ end
 
 function dojo.f_countRep(index)
 	local lesson = dojo.data.lessons[index]
-	-- A demo never earns a clear, and demonstrations-only never has anything else.
+	-- A demo never earns a clear here; demonstrations-only records its own in f_demoOnlyNext.
 	local watching = dojo.f_demoActive() or dojo.f_demoOnly()
 	if not watching then
 		lesson.repsdone = (lesson.repsdone or 0) + 1
@@ -4545,7 +4579,7 @@ function dojo.f_drawLessonExtras(index)
 		f_drawText(t.demoprompt, dp.text, dp.pos[1], dp.pos[2], dp.text.text)
 	end
 	local hint = tm.hint
-	if lesson.hint ~= '' and not dojo.f_demoActive() and dojo.f_hintsOn() and f_menuOn(hint.visible) and (lesson.fails or 0) >= (lesson.hintafter or 0) then
+	if lesson.hint ~= '' and not dojo.f_demoActive() and dojo.f_hintsOn() and (lesson.fails or 0) >= (lesson.hintafter or 0) then
 		f_drawArt(hint.bg, hint.pos[1], hint.pos[2])
 		t.hint:update({x = hint.pos[1] + hint.text.offset[1], y = hint.pos[2] + hint.text.offset[2],
 			text = (hint.text.text:gsub('%%s', (lesson.hint:gsub('%%', '%%%%'))))})
@@ -5229,7 +5263,8 @@ dojo.recordPath = 'save/dojo_demo.txt'
 ----------------------------------------------------------------
 -- Demonstrations only
 ----------------------------------------------------------------
--- TutorialDemonstrationsOnly: tutorial tracks show pages then a looping demo, controller off; nothing cleared.
+-- TutorialDemonstrationsOnly: tutorial tracks show pages then a looping demo, controller off. Only the
+-- Game Tutorial records clears, when the player moves on off a demo (f_demoOnlyNext).
 do
 	local v = tostring(dojo.ini.Config.TutorialDemonstrationsOnly or ''):lower()
 	dojo.demoOnlyEnabled = v == 'true' or v == '1' or v == 'yes'
@@ -5254,8 +5289,13 @@ end
 
 -- A button during a demonstrations-only demo: on to the next lesson, or the list after the last one.
 -- P1 stays shielded until the press is let go, so it never reaches the character.
+-- In the Game Tutorial, moving on off a demo counts as clearing that lesson (no best time: nothing was played).
 function dojo.f_demoOnlyNext(index)
 	dojo.f_endDemo(false, true)
+	if dojo.track == 'game' then
+		dojo.f_recordClear(index)
+		dojo.selectDirty = true
+	end
 	if index < #dojo.data.lessons then
 		dojo.f_gotoLesson(index + 1, false, true)
 	else

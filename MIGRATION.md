@@ -92,7 +92,7 @@ Copy your `trialsmode.def` to `external/mods/dojo/dojo.def`. It works as it is:
 - An old file has no `[Dojo]` section, so its `[Trials Mode]` section is used as the look of **every** mode, the tutorials included.
 - Every old key name is still read (`trialtitle`, `trialsteps`, `trialsmenu`, `trialcounter`, ...).
 
-To give the tutorials their own labels, add a `[Tutorial Mode]` section at the end. Copy it from the shipped `dojo.def`, or write your own; it only needs the keys that differ.
+To give the tutorials their own labels, add `.tutorial` keys to that section: copy the `*.tutorial` lines from the shipped `dojo.def` (`counter.text.tutorial = "Lesson %s of %t"`, ...). A key ending in `.tutorial` is used by the tutorials only, in place of the plain key.
 
 Two things to check:
 
@@ -100,18 +100,14 @@ Two things to check:
 - **Sounds and actions.** Rename a `trials.snd` to `dojo.snd`, and a `trials.air` to `dojo.air`.
 
 ### Recommended: move your changes into the new layout
-The shipped `dojo.def` is split into three sections:
+The shipped `dojo.def` has one section, **`[Dojo]`**, the look every mode shares. Positions, fonts, sprites, sounds and the list all go here.
 
-- **`[Dojo]`** is the look every mode shares. Positions, fonts, sprites, sounds and the list all go here.
-- **`[Trials Mode]`** is laid over it for Trials. Shipped, it holds only the labels ("Trial: %s", "Trial %s of %t", ...).
-- **`[Tutorial Mode]`** is laid over it for the Game Tutorial and Character Guides. It holds the "Lesson" labels.
+A key that should differ between modes gets a `.trials` or `.tutorial` ending. Shipped, only the labels do this (`counter.text.trials = "Trial %s of %t"`, `counter.text.tutorial = "Lesson %s of %t"`, ...). A mode with no variant of a key uses the plain key.
 
-To move across, take the keys you changed in your old file and put them in the matching place:
+To move across, take the keys you changed in your old file and put them into `[Dojo]`:
 
-- Changes that should apply everywhere go into `[Dojo]`.
-- Label text that should say "Trial" goes into `[Trials Mode]`.
-
-A mode section only needs the keys that differ. A value there replaces the shared one, and a block (`title.vertical`, say) is merged key by key.
+- Changes that should apply everywhere keep their name.
+- Changes for Trials only, such as label text that should say "Trial", get `.trials` appended (`title.vertical.text.text.trials`).
 
 The shipped file also uses shorter, mode-neutral key names. You don't have to rename your keys, because the old names still work in any section. If you do use both spellings for the same setting in one section, the new name wins.
 
@@ -194,7 +190,7 @@ With `RecordDemo = true` in `config.ini`, Record Demo in the pause menu captures
 | What | Trials Mode 1.x | Dojo |
 |---|---|---|
 | Module folder | `external/mods/trials/` | `external/mods/dojo/` |
-| UI def | `trialsmode.def`, `[Trials Mode]` | `dojo.def`: `[Dojo]` + `[Trials Mode]` + `[Tutorial Mode]` |
+| UI def | `trialsmode.def`, `[Trials Mode]` | `dojo.def`: `[Dojo]`, with `.trials` / `.tutorial` keys for what differs per mode |
 | Sprites / sounds / actions | `trials.sff` / `.snd` / `.air` | `dojo.sff` / `.snd` / `.air` |
 | Main menu | `trials` item, top level | `dojo` submenu holding `trials`, `systemtutorial`, `characterguides` |
 | Console messages | | Prefixed `Dojo:` |
@@ -205,5 +201,5 @@ The game mode (`trials`), save file (`save/trials.json`), config keys (`TrialsSt
 - **Trials is listed twice, or the menu misbehaves.** The old `external/mods/trials/` folder is probably still installed; delete it. Or your screenpack lists `trials` itself as well as the Dojo submenu; see [Main menu](#main-menu).
 - **The Game Tutorial says there are no lessons.** `SystemTutorial` is missing from `config.ini`, probably because an old config file was copied over the new one. Set it back to `SystemTutorial = external/mods/dojo/gametutorial.def`.
 - **My custom look is gone.** The Dojo reads `dojo.def`, not `trialsmode.def`. Copy yours across under the new name (see [step 4](#4-carry-over-a-customised-look)).
-- **The tutorials use my Trials labels.** Your `dojo.def` is an old `trialsmode.def`, so its `[Trials Mode]` is the shared look. Add a `[Tutorial Mode]` section with the lesson labels, copied from the shipped `dojo.def`.
+- **The tutorials use my Trials labels.** Your `dojo.def` is an old `trialsmode.def`, so its `[Trials Mode]` is the shared look. Add the lesson labels to it as `.tutorial` keys, copied from the shipped `dojo.def` (see [step 4](#4-carry-over-a-customised-look)).
 - **A trial that used to work no longer clears or no longer shows.** Check the console for warnings, then see [step 6](#6-trial-authors-what-changed-in-trialsdef). An abbreviated key, or a second `validforvarvalpairs` pair that doesn't match, are the usual causes.

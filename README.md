@@ -461,7 +461,7 @@ step.3.stateno = 1000
 ## Playing
 
 ### The list
-After choosing a character, the player picks a trial or lesson from a list. `listdisplay` in `dojo.def` decides when it appears (set it under `[Trials Mode]` or `[Tutorial Mode]` to differ per mode):
+After choosing a character, the player picks a trial or lesson from a list. `listdisplay` in `dojo.def` decides when it appears (write `listdisplay.trials` or `listdisplay.tutorial` to differ per mode):
 
 - `select`: between stage select and the fight.
 - `start`: once the match is up.
@@ -584,9 +584,10 @@ The Combined Tutorial follows the setting of the file each lesson came from.
 ### dojo.def: the look
 Every mode is styled by `dojo.def`, which documents each block in detail. The shipped values suit the [ikemen1 screenpack](https://github.com/ikemen-engine/Ikemen_GO-Elecbyte-Screenpack) at 1280×720.
 
-- **`[Dojo]`** is the look all three modes share. Restyle everything here once.
-- **`[Trials Mode]`** is laid over it for Trials, and **`[Tutorial Mode]`** for the Game Tutorial and Character Guides. Each only needs the keys that differ; the shipped ones hold just the labels (titles, counter, timers, list title), "Trial" in one and "Lesson" in the other. Repeat any `[Dojo]` key in a mode section to style that mode differently: a value replaces the shared one, and a block (`title.vertical`, say) is merged key by key.
-- A def with no `[Dojo]` section, such as a Trials Mode 1.x `trialsmode.def` renamed `dojo.def`, uses its `[Trials Mode]` as the shared look instead.
+- **`[Dojo]`** holds the whole look, shared by all three modes. Restyle everything here once.
+- **Per-mode keys:** append `.trials` or `.tutorial` to any key to give one mode its own value. Trials uses `counter.text.trials`, the Game Tutorial and Character Guides use `counter.text.tutorial`, and a mode with no variant uses the plain `counter.text`. The shipped file uses this only for the labels (titles, counter, timers, list title): "Trial" for Trials, "Lesson" for the tutorials. It works on any key, such as `counter.pos.tutorial = 10,650`.
+- A def with no `[Dojo]` section, such as a Trials Mode 1.x `trialsmode.def` renamed `dojo.def`, uses its `[Trials Mode]` as the shared look instead. `.trials` and `.tutorial` keys work there too.
+- Separate `[Trials Mode]` and `[Tutorial Mode]` sections, from earlier Dojo versions, are still read and laid over `[Dojo]` for their modes. New files should use the per-mode keys instead.
 
 Key names are mode-neutral. The older spellings are still read in any section, so a file or section copied from an earlier version works unchanged. That covers Trials Mode's names (`trialtitle`, `trialsteps`, `trialcounter`, `totaltrialtimer`, `currenttrialtimer`, `trialreset`, `trialsmenu`, `trialslocalcoord`, `trialslistdisplay`, `trialcounter.notrialsdata`) and the old standalone `tutorialmode.def`'s (`lessontitle`, `lessonsteps`, `lessoncounter`, `tutorialmenu`, ...).
 
