@@ -1944,8 +1944,16 @@ function dojo.f_drawer()
 		dojo.data.active = true
 		-- Demonstrations-only: whether the pair have moved since the lesson was entered.
 		dojo.data.demoOnlyPlayed = dojo.f_demoActive()
+		if dojo.f_demoOnly() and not dojo.f_demoActive() then
+			-- Demonstrations-only, before its demo: the pair stand where the fade put them while the pages
+			-- are up. The demo (f_demoOnlyGuard) sets the lesson up again, and the dummy's settings, script
+			-- and the demo script all start together then.
+			dojo.f_clearDummy()
+			dojo.data.lessons[dojo.data.currentlesson].active = false
+		else
+			dojo.f_startDummyScript(dojo.data.currentlesson)
+		end
 		-- Show a newly entered lesson's pages first, except in a speedrun.
-		dojo.f_startDummyScript(dojo.data.currentlesson)
 		-- A demo's script starts here, on the frame the dummy's script or actions do, so the two always line up.
 		dojo.f_demoBegin()
 		local lesson = dojo.data.lessons[dojo.data.currentlesson]
@@ -1973,38 +1981,40 @@ function dojo.f_drawer()
 	if dojo.data.active then
 		if ct <= #dojo.data.lessons and dojo.draw.success == 0 then
 
+			-- A demo hides the counter, timers and reset reminder; the clocks keep running underneath.
+			local demoHud = dojo.f_demoActive()
 			--According to motif instructions, draw the counter on screen
-			local trtext = dojo.ui.counter.text
-			trtext = trtext:gsub('%%s', tostring(ct)):gsub('%%t', tostring(#dojo.data.lessons))
-			dojo.draw.counter:update({text = trtext})
-			dojo.draw.counter:draw()
+			if not demoHud then
+				local trtext = dojo.ui.counter.text
+				trtext = trtext:gsub('%%s', tostring(ct)):gsub('%%t', tostring(#dojo.data.lessons))
+				dojo.draw.counter:update({text = trtext})
+				dojo.draw.counter:draw()
+			end
 			dojo.f_drawLessonExtras(ct)
 			--Logic for the stopwatches: total time spent in lesson, and time spent on this current lesson
 			if dojo.data.displaytimers.totaltimer then
 				local totaltimertext = dojo.ui.totaltimer.text
 				dojo.data.elapsedtime = roundTime() - dojo.data.starttick
-				local m, s, x = f_timeConvert(dojo.data.elapsedtime)
-				totaltimertext = totaltimertext:gsub('%%s', m .. ":" .. s .. ":" .. x)
-				dojo.draw.totaltimer:update({text = totaltimertext})
-				dojo.draw.totaltimer:draw()
-			else
-				--dojo.draw.totaltimer:update({text = "Timer Disabled"})
-				--dojo.draw.totaltimer:draw()
+				if not demoHud then
+					local m, s, x = f_timeConvert(dojo.data.elapsedtime)
+					totaltimertext = totaltimertext:gsub('%%s', m .. ":" .. s .. ":" .. x)
+					dojo.draw.totaltimer:update({text = totaltimertext})
+					dojo.draw.totaltimer:draw()
+				end
 			end
 			if dojo.data.displaytimers.lessontimer then
 				local currenttimertext = dojo.ui.currenttimer.text
 				dojo.data.lessons[ct].elapsedtime = roundTime() - dojo.data.lessons[ct].starttick
-				local m, s, x = f_timeConvert(dojo.data.lessons[ct].elapsedtime)
-				currenttimertext = currenttimertext:gsub('%%s', m .. ":" .. s .. ":" .. x)
-				dojo.draw.currenttimer:update({text = currenttimertext})
-				dojo.draw.currenttimer:draw()
-			else
-				--dojo.draw.currenttimer:update({text = "Timer Disabled"})
-				--dojo.draw.currenttimer:draw()
+				if not demoHud then
+					local m, s, x = f_timeConvert(dojo.data.lessons[ct].elapsedtime)
+					currenttimertext = currenttimertext:gsub('%%s', m .. ":" .. s .. ":" .. x)
+					dojo.draw.currenttimer:update({text = currenttimertext})
+					dojo.draw.currenttimer:draw()
+				end
 			end
 
 			-- Draw lesson reset reminder if enabled
-			if dojo.ui.reset.enabled then
+			if dojo.ui.reset.enabled and not demoHud then
 				dojo.draw.reset_text:update({text = dojo.ui.reset.text.text})
 				dojo.draw.reset_text:draw()
 			end
@@ -4535,7 +4545,7 @@ function dojo.f_drawLessonExtras(index)
 		f_drawText(t.demoprompt, dp.text, dp.pos[1], dp.pos[2], dp.text.text)
 	end
 	local hint = tm.hint
-	if lesson.hint ~= '' and dojo.f_hintsOn() and f_menuOn(hint.visible) and (lesson.fails or 0) >= (lesson.hintafter or 0) then
+	if lesson.hint ~= '' and not dojo.f_demoActive() and dojo.f_hintsOn() and f_menuOn(hint.visible) and (lesson.fails or 0) >= (lesson.hintafter or 0) then
 		f_drawArt(hint.bg, hint.pos[1], hint.pos[2])
 		t.hint:update({x = hint.pos[1] + hint.text.offset[1], y = hint.pos[2] + hint.text.offset[2],
 			text = (hint.text.text:gsub('%%s', (lesson.hint:gsub('%%', '%%%%'))))})
@@ -4905,6 +4915,19 @@ local function f_quietDummy()
 	mapSet('_iksys_dojoDummyMode', 0)
 	mapSet('_iksys_dojoButtonJam', 0)
 	mapSet('_iksys_dojoDistance', 0)
+	player(1)
+end
+
+-- Everything the dummy does on its own off, guard and any walk included: it stands still until
+-- f_dummySetup hands it a lesson's settings again.
+function dojo.f_clearDummy()
+	dojo.f_stopScript(2)
+	f_quietDummy()
+	player(2)
+	mapSet('_iksys_dojoGuardMode', 0)
+	mapSet('_iksys_dojoDirection', 0)
+	mapSet('_iksys_dojoJumpDelay', 0)
+	mapSet('_iksys_dojoAirJamState', 0)
 	player(1)
 end
 
@@ -5560,6 +5583,11 @@ function dojo.f_gotoLesson(index, keepTimer, noMenu)
 		dojo.f_closePages()
 	end
 	dojo.f_stopScript(2)
+	-- Demonstrations-only: the old lesson's dummy settings stop at the fade out, so nothing carries
+	-- through the fade into the next lesson's pages or demo.
+	if dojo.f_demoOnly() then
+		dojo.f_clearDummy()
+	end
 	-- Picking a Lesson is what dismisses the select view, wherever it was picked from.
 	if dojo.select ~= nil and dojo.select.open then
 		dojo.select.open = false
@@ -5693,6 +5721,10 @@ menu.t_itemname['tutorialinstructions'] = function(t, item, cursorPosY, moveTxt,
 		local l = dojo.data.lessons[dojo.data.currentlesson]
 		if dojo.f_demoActive() and l ~= nil and type(l.pages) == 'table' and #l.pages > 0 then
 			dojo.f_endDemo(not dojo.f_demoOnly())
+			-- Demonstrations-only: the dummy waits out the pages too, and starts again with the demo.
+			if dojo.f_demoOnly() then
+				dojo.f_clearDummy()
+			end
 		end
 		if dojo.f_openPages(dojo.data.currentlesson) then
 			sndPlay(motif.Snd, sec.cursor.done.snd[1], sec.cursor.done.snd[2])
