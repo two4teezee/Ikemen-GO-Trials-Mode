@@ -2,23 +2,12 @@
 ; ---------------------------------------------------------------------------
 ; gametutorial.def - sample game-wide lessons.
 ;
-; This file is for lessons about the game, not about any one character: a character's own
-; lessons belong in its own tutorial.def. Listed in config.ini's [Config] SystemTutorial, so
-; these lessons make up the Game Tutorial, and in the combined Tutorial Mode they are offered
-; to every character ahead of the character's own.
-; They only use the common states every MUGEN-standard character shares (common1.cns), so
-; they work with any of them:
-;    10/11 crouch   20 walk   40 jump start   100 run   105 hop back
-; Blocking is checked with step.X.guard, which reads the common guard states.
-; The Game Tutorial plays them with config.ini's TutorialPlayerChar; a lesson that needs
-; someone else sets playerchar.
+; This is a sample tutorial.def for the Game Tutorial mode. It is meant to be 
+; used as a template for your own lessons, and to show how to make lessons 
+; that teach the player how to use your gameplay systems.
 ; 
 ; -- Module developed by two4teezee
-; -------------------------------------------------------------------------
-
-; These lessons open one at a time ([Gating] SystemTutorial = on in config.ini).
-
-; -------------------------------------------------------------------------
+; ---------------------------------------------------------------------------
 
 [Lesson, Walking]
 chapter = Movement

@@ -32,7 +32,7 @@ https://github.com/user-attachments/assets/c0d08e4e-ea2b-4c0e-bd4c-ca88552f112c
 - Every aspect of the Dojo Mode UI is customizable - fonts, backgrounds for all elements (like titles, upcoming/current/completed trial steps,etc.), animations, defaults, etc. Sprites and sounds for Trials Mode can be neatly packaged in the module's own `trials.sff` and `trials.snd`, or merged into the screenpack's `system.sff` and `system.snd`. Trials Mode also ships with an engine-native pause menu. 
 - Trials and lessons can be displayed as a vertical readout (step text plus input glyphs) and a horizontal readout in the style of KOF XIV.
 - Persistent progress. Per-character progress (cleared status and best times) is saved and keyed so that it is resilient to changes in trials and tutorial definition files. Also logs clearing time for the included Speedrun mode.
-- Configurable Select screen. Trials Mode ships a selection menu that appears either right after stage select or just before the fight begins. Trials can optionally be grouped by difficulty (Beginner, Intermediate, Advanced, Expert), which the player cycles through and which tracks a cleared tally per category.
+- Configurable Select screen. Trials Mode ships a selection menu that appears either right after stage select or just before the fight begins. Trials and lessons can optionally be grouped into chapters (Basics, Combos, Defence...), which the player cycles through and which track a cleared tally per chapter.
 
 
 ## Contents
@@ -123,8 +123,7 @@ Set these parameters to better organize your trials or parameters, or to force s
 
 | Parameter | Format | Default | Description |
 |---|---|---|---|
-| `chapter` | text | — | The chapter it belongs to. Whenever any entry names a chapter, the list is filtered by chapter. Entries without a chapter go under "Other". Useful to group trials or tutorials together in "Chapters". Chapters would be things like Movement, Offense, Defense, or Combos. |
-| `difficulty` | `Beginner`, `Intermediate`, `Advanced`, `Expert` | — | Shown on its row. When no entry in the list names a chapter, the list is filtered by difficulty instead. An unknown value is ignored, with a warning. Think of this as an orthogonal component to Chapters - you could have "Beginner" and "Expert" difficulty tutorials all in a Movement chapter. |
+| `chapter` | text | — | The chapter the tutorial or trial belongs to. Whenever any entry names a chapter, the list is filtered by chapter. Entries without a chapter go under "Other". Useful to group trials or tutorials together in "Chapters". Chapters can be used for Tutorials to group them by things like Movement, Offense, Defense, Combos, or for Trials to group them by Beginner, Intermediate, and Advanced. |
 | `playerchar` | character, as `select.def` lists it | `TutorialPlayerChar` | **Game-wide lessons only:** the character P1 plays it with in the Game Tutorial. Ignored elsewhere, where P1 is whoever was picked. This would be useful if you want to demonstrate a specific gameplay mechanic with a specific character. |
 | `dummychar` | character, as `select.def` lists it | `TutorialDummy` | **Game-wide lessons only:** the dummy (P2) it's played against in the Game Tutorial. When the next lesson needs a different dummy, the match reloads with it. Ignored elsewhere, with a warning. similar as above, but forcing a dummy character in your System Tutorial. For instance, maybe you can to force Ryu as a dummy to throw fireballs for a parry tutorial. |
 | `showforchars` | comma-separated list | everyone | **Game-wide lessons only:** the characters it's offered to. Each entry is matched, case-insensitively, against the character's display name, folder, def file name and def path. You can use this if you want only certain characters in your roster to have access to a systems tutorial, but you probably won't really use this option often. For example: `kfm, chars/ryu/ryu.def`. |
@@ -310,7 +309,7 @@ A sample `trials.def` for `kfm_zss`, referenced from its def with `trials = tria
 
 ```
 [TrialDef, KFM's First Trial]
-difficulty = Beginner
+chapter = Basics
 dummymode = stand
 guardmode = none
 dummybuttonjam = none
@@ -381,7 +380,7 @@ step.3.stateno = 1000
 ;---------------------------------------------
 
 [TrialDef, Kung Fu Super Cancel]
-difficulty = Advanced
+chapter = Combos
 
 step.1.text = Jumping Strong Kick
 step.1.glyphs = _AIR^B
@@ -407,7 +406,6 @@ step.4.hitcount = 3
 
 [Lesson, Kung Fu Palm]
 chapter = Basics
-difficulty = Beginner
 repeat = 3
 
 page.1.title = Kung Fu Palm
@@ -440,7 +438,6 @@ step.2.stateno = 400
 
 [Lesson, Kung Fu Juggle]
 chapter = Combos
-difficulty = Intermediate
 dummypos = right-corner
 
 step.1.text = Kung Fu Knee, Extra Kick
@@ -467,7 +464,7 @@ After choosing a character, the player picks a trial or lesson from a list. `lis
 - `start`: once the match is up.
 - `off`: the match starts on the first entry.
 
-Left and right step through the filters: All, each chapter (or difficulty), and Other. The banner shows how many of the filter's entries are cleared, and what percentage.
+Left and right step through the filters: All, each chapter, and Other. The banner shows how many of the filter's entries are cleared, and what percentage.
 
 Each row is marked cleared, uncleared or locked, with its best time. The cursor starts on the first entry not yet cleared.
 
@@ -607,7 +604,7 @@ A few conventions apply throughout:
 
 - **Fonts** are `font = bank, colour bank, align[, r, g, b]`, with align `1` left, `0` centre, `-1` right.
 - **Art elements** (`bg`, `front`, markers) take `spr` or `anim`, `offset`, `scale`, `facing`, `displaytime` and `layerno`.
-- **List rows** can be styled per chapter or per difficulty by naming the category after `item` or `header`, e.g. `menu.item.movement.text.font = 1,0,1, 120,200,255`. A chapter's id is its name in lowercase, with anything other than letters and digits turned into `_`.
+- **List rows** can be styled per chapter by naming the category after `item` or `header`, e.g. `menu.item.movement.text.font = 1,0,1, 120,200,255`. A chapter's id is its name in lowercase, with anything other than letters and digits turned into `_`.
 - **Translations:** a chapter's name can be translated in the pause menu section with `menu.valuename.tutorialchapter_<id>`.
 - **Sprites** come from `dojo.sff` when it's present, and from the screenpack's `system.sff` otherwise.
 - **Sounds** come from `dojo.snd` when present, and from `system.snd` otherwise. The switch applies to the whole file: once the module's `.snd` exists, a sound missing from it plays nothing.

@@ -154,7 +154,7 @@ An old section won't offer the new rows. To get them, use the shipped `[Trials P
 - **Hints** (`trialshints`), in the options submenu.
 - **Record Demo / Record Dummy** (`trialsrecord`, `trialsrecorddummy`). They're authoring aids, only listed with `RecordDemo = true` in `config.ini`.
 
-Chapter names can be relabelled with `menu.valuename.trialschapter_<id>`, as difficulties are with `trialsdifficulty_*`.
+Chapter names can be relabelled with `menu.valuename.trialschapter_<id>`, and the All and Other filters with `trialschapter_all` and `trialschapter_other`. The `trialsdifficulty_*` labels are gone, along with difficulties.
 
 Rows that would do nothing for the current trial are hidden automatically. Shipping them in your section costs nothing.
 
@@ -166,6 +166,7 @@ Existing `trials.def` files load as they are, `trial.` and `trialstep.` prefixes
 - **All `validforvarvalpairs` pairs are checked.** Trials Mode could ignore every pair after the first. A trial with several pairs might now be hidden where it used to show.
 - **A hit step can follow a step that doesn't hit.** Before, such a step reset the trial to step 1 straight away, so a trial like "dash, then attack" couldn't be cleared. Combos that drop still reset exactly as before.
 - **`guardmode` has two more values:** `afterhit` and `random`.
+- **No `difficulty`.** Trials are grouped by `chapter =` only. A trial that still sets `difficulty` loads, with a console warning, and the key is ignored. To keep the old grouping, write `chapter = Beginner` (or Intermediate, and so on) in its place.
 - **No `[Chapter]` or `[Tutorial]` sections.** Name a chapter with `chapter =` on its trials; gating is set in `config.ini` under `[Gating]`. A file that still has either section loads, with a console warning, and the section is skipped.
 
 Trials can now also use everything the tutorials can. These are all optional, and a trial without them behaves as before:
@@ -174,7 +175,7 @@ Trials can now also use everything the tutorials can. These are all optional, an
 - a hint (`hint`, `hintafter`);
 - a demo the CPU performs (`demoscript`), and scripted dummy routines (`dummyscript`);
 - repetitions (`repeat`);
-- chapters (`chapter`), alongside difficulties;
+- chapters (`chapter`);
 - trials that open one at a time (`Trials = on` under `[Gating]` in `config.ini`).
 
 With `RecordDemo = true` in `config.ini`, Record Demo in the pause menu captures your inputs and prints a ready-to-paste `demoscript = ...` line. See the README's [Writing trials and lessons](README.md#writing-trials-and-lessons) for the full reference.

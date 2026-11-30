@@ -175,8 +175,7 @@ end
 --;===========================================================
 --; Progress
 --;===========================================================
-dojo.t_difficulty = {'beginner', 'intermediate', 'advanced', 'expert'}
-dojo.t_menuCats = {'all', 'beginner', 'intermediate', 'advanced', 'expert', 'other'}
+dojo.t_menuCats = {'all', 'other'}
 
 -- One save file per profile; system lessons count for every character, game holds the Game Tutorial speedrun.
 local function f_emptyProgress(p)
@@ -1146,7 +1145,7 @@ local function f_node(t, ...)
 	return node
 end
 
--- Categories menu.item / .header can restyle: difficulty tiers, all, other, and declared chapter ids.
+-- Categories menu.item / .header can restyle: all, other, and declared chapter ids.
 local t_menuStructural = {text = true, bg = true, active = true, selected = true, locked = true,
 	overlay = true, value = true, spacing = true, offset = true}
 local function f_menuCats(m)
@@ -2908,53 +2907,33 @@ local function f_pauseMenuValues()
 	return {}
 end
 
-local t_difficultyDefault = {
-	all = 'All',
-	beginner = 'Beginner',
-	intermediate = 'Intermediate',
-	advanced = 'Advanced',
-	expert = 'Expert',
-	none = 'Other',
-}
+local t_catDefault = {all = 'All', other = 'Other'}
 
--- Screenpacks rename or translate the tier labels through menu.valuename.tutorialdifficulty_*.
-function dojo.f_difficultyName(d)
-	local key = d
-	if key == nil or key == '' or key == 'other' then
-		key = 'none'
-	end
-	local pmv = f_pauseMenuValues()
-	return pmv['tutorialdifficulty_' .. key] or t_difficultyDefault[key] or key
-end
-
--- Filter display name: chapter name or tier label, overridable via menu.valuename.tutorialchapter_<id>.
+-- Filter display name, overridable via menu.valuename.tutorialchapter_<id>. Chapter ids never
+-- collide with all / other: f_chapterId suffixes those.
 function dojo.f_catName(cat)
-	if cat == 'all' or cat == 'other' or cat == nil or cat == '' or dojo.t_difficultyIndex[cat] then
-		return dojo.f_difficultyName(cat)
+	if cat == nil or cat == '' then
+		cat = 'other'
 	end
 	local pmv = f_pauseMenuValues()
-	return pmv['tutorialchapter_' .. cat] or dojo.chapterNames[cat] or cat
+	return pmv['tutorialchapter_' .. cat] or t_catDefault[cat] or dojo.chapterNames[cat] or cat
 end
 
 function dojo.f_speedrunEnabled()
 	return menu.tutorialspeedrun == 1 and not dojo.f_demoOnly()
 end
 
--- Filter by chapter if any lesson names one, else difficulty if any declare it, else nothing.
+-- Filter by chapter if any lesson names one, else nothing.
 function dojo.f_filterMode(arr)
 	if arr == nil then
 		return 'none'
 	end
-	local diff = false
 	for i = 1, #arr, 1 do
 		if arr[i].chapter ~= nil and arr[i].chapter ~= '' then
 			return 'chapter'
 		end
-		if arr[i].difficulty ~= '' then
-			diff = true
-		end
 	end
-	return diff and 'difficulty' or 'none'
+	return 'none'
 end
 
 -- The filter a lesson falls under in the given mode.
@@ -2962,8 +2941,6 @@ function dojo.f_lessonCat(lesson, mode)
 	local c = ''
 	if mode == 'chapter' then
 		c = lesson.chapter or ''
-	elseif mode == 'difficulty' then
-		c = lesson.difficulty or ''
 	end
 	if c == '' then
 		return 'other'
@@ -2978,29 +2955,16 @@ function dojo.f_filterOrder(arr)
 	if mode == 'none' then
 		return t
 	end
+	-- In the order chapters first come up: system lessons are listed first, so their chapters lead.
 	local has, other = {}, false
-	if mode == 'chapter' then
-		-- In the order chapters first come up: system lessons are listed first, so their chapters lead.
-		for i = 1, #arr, 1 do
-			local c = dojo.f_lessonCat(arr[i], mode)
-			if c == 'other' then
-				other = true
-			elseif not has[c] then
-				has[c] = true
-				t[#t + 1] = c
-			end
-		end
-	else
-		for i = 1, #arr, 1 do
-			local c = dojo.f_lessonCat(arr[i], mode)
+	for i = 1, #arr, 1 do
+		local c = dojo.f_lessonCat(arr[i], mode)
+		if c == 'other' then
+			other = true
+		elseif not has[c] then
 			has[c] = true
+			t[#t + 1] = c
 		end
-		for _, d in ipairs(dojo.t_difficulty) do
-			if has[d] then
-				t[#t + 1] = d
-			end
-		end
-		other = has.other
 	end
 	if other then
 		t[#t + 1] = 'other'
@@ -3657,7 +3621,7 @@ function dojo.f_selectLoop(node, standalone)
 		node.openDelay = node.openDelay - 1
 		return
 	end
-	-- Left and right change which difficulty the list is showing, wherever the cursor happens to be.
+	-- Left and right change which chapter the list is showing, wherever the cursor happens to be.
 	if filter ~= 0 and dojo.f_cycleFilter(filter) then
 		sndPlay(motif.Snd, sec.cursor.move.snd[1], sec.cursor.move.snd[2])
 		return
@@ -5512,7 +5476,6 @@ dojo.t_legacyPauseItems = {
 	trialsclearcharconfirm = 'tutorialclearcharconfirm',
 	trialsclearprogress = 'tutorialclearprogress',
 	trialsclearconfirm = 'tutorialclearconfirm',
-	trialsdifficulty = 'tutorialdifficulty',
 }
 
 local function f_renameLegacyPause(sec)
@@ -6077,13 +6040,11 @@ local t_reservedCats = {all = true, other = true, text = true, bg = true, active
 	overlay = true, locked = true, value = true, spacing = true, offset = true}
 function dojo.f_chapterId(name)
 	local id = tostring(name or ''):lower():gsub('[^%w]+', '_'):gsub('^_+', ''):gsub('_+$', '')
-	if id ~= '' and (t_reservedCats[id] or dojo.t_difficultyIndex[id]) then
+	if id ~= '' and t_reservedCats[id] then
 		id = id .. '_'
 	end
 	return id
 end
-dojo.t_difficultyIndex = {}
-for _, d in ipairs(dojo.t_difficulty) do dojo.t_difficultyIndex[d] = true end
 
 -- Display names for chapter ids, filled as files are read; the select header looks names up here.
 dojo.chapterNames = dojo.chapterNames or {}
@@ -6091,7 +6052,6 @@ dojo.chapterNames = dojo.chapterNames or {}
 local function f_newLesson(name)
 	return {
 		name = name,
-		difficulty = "",
 		dummymode = "stand",
 		guardmode = "none",
 		buttonjam = "none",
@@ -6410,13 +6370,7 @@ function dojo.f_parseFile(path, track, label)
 					elseif f == nil then
 						warn('unknown key ' .. written .. ' on line ' .. lineno .. '.')
 					elseif f == 'difficulty' then
-						lesson.difficulty = ''
-						if dojo.t_difficultyIndex[val] then
-							lesson.difficulty = val
-						elseif val ~= '' then
-							warn('"' .. lesson.name .. '" has an unrecognised difficulty (' .. val
-								.. '). Expected Beginner, Intermediate, Advanced or Expert.')
-						end
+						warn('"' .. lesson.name .. '" sets difficulty, which is no longer read; group lessons with chapter = instead.')
 					elseif f == 'chapter' then
 						lesson.chapter = dojo.f_chapterId(raw)
 						if lesson.chapter ~= '' and dojo.chapterNames[lesson.chapter] == nil then

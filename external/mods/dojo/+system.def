@@ -59,7 +59,7 @@ title.characterguides.text = "Character Guides"
 ;   trialsprogress           tutorialprogress         Clear Progress, holding:
 ;   trialsclearcharprogress  tutorialclearcharprogress  this character's records
 ;   trialsclearprogress      tutorialclearprogress    everything in the mode's save file
-; Filter labels: menu.valuename.trialsdifficulty_* / trialschapter_* and tutorialdifficulty_* / tutorialchapter_*.
+; Filter labels: menu.valuename.trialschapter_* and tutorialchapter_*.
 ;--------------------------------------------------------------------------
 
 [Trials Pause Menu]
@@ -79,14 +79,10 @@ menu.valuename.trialsspeedrun_disabled = Off
 menu.valuename.trialsclearprogress_ready =
 menu.valuename.trialsclearprogress_cleared = Cleared
 
-; The list is filtered by chapter when any trial declares a chapter, by difficulty otherwise.
-; "All" is every trial; "Other" collects the ones that declare neither.
-menu.valuename.trialsdifficulty_all = All
-menu.valuename.trialsdifficulty_beginner = Beginner
-menu.valuename.trialsdifficulty_intermediate = Intermediate
-menu.valuename.trialsdifficulty_advanced = Advanced
-menu.valuename.trialsdifficulty_expert = Expert
-menu.valuename.trialsdifficulty_none = Other
+; The list is filtered by chapter when any trial declares one.
+; "All" is every trial; "Other" collects the ones that declare no chapter.
+menu.valuename.trialschapter_all = All
+menu.valuename.trialschapter_other = Other
 
 menu.itemname.back = Continue
 ; menu.itemname.trialsinstructions = Show Instructions
@@ -145,17 +141,13 @@ menu.valuename.tutorialclearprogress_ready =
 menu.valuename.tutorialclearprogress_cleared = Cleared
 
 ; Lesson list filter labels.
-; The list is filtered by chapter when any lesson declares a chapter, by difficulty otherwise.
-; "All" is every lesson; "Other" collects the ones that declare neither.
+; The list is filtered by chapter when any lesson declares one.
+; "All" is every lesson; "Other" collects the ones that declare no chapter.
 ; A chapter is shown under its own name; translate or rename one with
 ; menu.valuename.tutorialchapter_<id> (the id is the name in lowercase, e.g. advanced_movement):
 ; menu.valuename.tutorialchapter_movement = Movimiento
-menu.valuename.tutorialdifficulty_all = All
-menu.valuename.tutorialdifficulty_beginner = Beginner
-menu.valuename.tutorialdifficulty_intermediate = Intermediate
-menu.valuename.tutorialdifficulty_advanced = Advanced
-menu.valuename.tutorialdifficulty_expert = Expert
-menu.valuename.tutorialdifficulty_none = Other
+menu.valuename.tutorialchapter_all = All
+menu.valuename.tutorialchapter_other = Other
 
 menu.itemname.back = Continue
 ; menu.itemname.tutorialinstructions = Show Instructions

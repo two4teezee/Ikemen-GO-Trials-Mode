@@ -698,7 +698,7 @@ repcounter.bg.layerno = 0
 ; TRIAL SELECT MENU --------------------------------------------------------
 ; Graphical elements for trial or tutorial selection. The menu is drawn over
 ; the game screen, and the player can scroll through the list of trials or 
-; tutorials. Trials or tutorials are filtered by chapters or difficulty, and
+; tutorials. Trials or tutorials are filtered by chapter, and
 ; the current filter is displayed in a header above the list. Largely follows
 ; the same structure as other menus.
 ;
@@ -822,10 +822,10 @@ menu.item.active.bg.displaytime = -1
 menu.item.active.bg.layerno = 0
 
 ; PER-CATEGORY OVERRIDES ---------------------------------------------------
-; Any of the row and banner elements above can be respecified for one difficulty category, by
+; Any of the row and banner elements above can be respecified for one chapter, by
 ; putting the category name straight after "item" or "header":
 ;
-;   menu.item.<category>.text.*            a trial of that difficulty, at rest
+;   menu.item.<category>.text.*            a trial in that chapter, at rest
 ;   menu.item.<category>.active.text.*     ...under the cursor
 ;   menu.item.<category>.selected.text.*   ...when it is the trial in play
 ;   menu.item.<category>.bg.*              its row background
@@ -835,20 +835,21 @@ menu.item.active.bg.layerno = 0
 ;   menu.header.<category>.value.*         its cleared tally
 ;   menu.header.<category>.bg.*            its background
 ;
-; Categories for a row are beginner, intermediate, advanced, expert and other ("other" being the
-; trials whose def declares no difficulty). The banner adds "all", the unfiltered view.
+; Categories for a row are the chapter ids and other ("other" being the trials whose def declares
+; no chapter). A chapter's id is its name in lowercase, with anything other than letters and digits
+; turned into "_" (Advanced Movement -> advanced_movement). The banner adds "all", the unfiltered view.
 ;
 ; Declare only what differs: anything a category leaves out is inherited from the shared element
 ; it overrides, so a colour change is one line. A category with no block at all is drawn exactly
 ; as before. Offsets are relative to the row, so a category can sit somewhere else on the line.
 ;
-; For example, to make Expert trials red, shift them right, and give the Expert banner its own
+; For example, to make Combos trials red, shift them right, and give the Combos banner its own
 ; sprite, without touching anything else:
 ;
-;   menu.item.expert.text.font = 1,0,1, 255, 90, 90
-;   menu.item.expert.text.offset = 12,0
-;   menu.item.expert.active.text.font = 1,0,1, 255, 160, 160
-;   menu.header.expert.bg.spr = 6550,0
+;   menu.item.combos.text.font = 1,0,1, 255, 90, 90
+;   menu.item.combos.text.offset = 12,0
+;   menu.item.combos.active.text.font = 1,0,1, 255, 160, 160
+;   menu.header.combos.bg.spr = 6550,0
 ; --------------------------------------------------------------------------
 
 menu.cursor.offset = 0,0
