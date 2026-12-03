@@ -1,4 +1,5 @@
 ; -- IKEMEN GO DOJO MODULE -------------------------------------------------
+; --------------------------------------------------------------------------
 ; dojo.def - graphic elements / UI configuration for Trials and Tutorial
 ; modes supported by the Dojo Module. The settings provided in this file are
 ; defaults that show an integration with the `ikemen1` screenpack at a 

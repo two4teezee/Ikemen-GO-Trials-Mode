@@ -1,4 +1,5 @@
 ; -- IKEMEN GO DOJO MODULE ------------------------------------------------
+; -------------------------------------------------------------------------
 ; +system.def - default main menu and pause menu extensions.
 ; This file adds the module's modes to the main menu and provides the
 ; text for their pause menus.
