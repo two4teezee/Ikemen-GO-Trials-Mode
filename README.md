@@ -260,7 +260,7 @@ dummyscript = 50:_, 1:x, 50:_, 6:D, 1:D+a, 6:D
 
 The scripted inputs go through the character's command buffer like real button presses. A motion written out frame by frame therefore comes out as the special. Allow a frame or two more than the command's minimum, the same slack a player needs.
 
-**Watch Demo** restarts the trial or lesson, switches the player's controller off and plays `demoscript` under a DEMO banner. The steps light up as the CPU performs them, but nothing is recorded. When the script ends, or the player presses the menu's done or cancel key, the controller comes back on and the attempt restarts for the player.
+**Watch Demo** restarts the trial or lesson, switches the player's controller off and plays `demoscript` under a DEMO banner. The steps light up as the CPU performs them, but nothing is recorded. When the script ends and the character is back in neutral (standing idle with control), or the player presses the menu's done or cancel key, the controller comes back on and the attempt restarts for the player.
 
 ### Recording a demo
 Writing a demo by hand is fiddly, so the module can record one for you, in any mode:

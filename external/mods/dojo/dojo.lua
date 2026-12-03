@@ -5103,7 +5103,7 @@ function dojo.f_startDemo(index, inPlace)
 	mapSet('_iksys_dojoDirection', 0)
 	player(1)
 	lesson.pagesSeen = true
-	dojo.demo = {lesson = index, phase = 'waiting', tail = 0, wait = 0}
+	dojo.demo = {lesson = index, phase = 'waiting', tail = 0, neutral = 0, wait = 0}
 	if dojo.data ~= nil then
 		dojo.data.demoOnlyPlayed = true
 	end
@@ -5119,9 +5119,15 @@ function dojo.f_demoTick()
 			dm.wait = dm.wait + 1
 		end
 	elseif dm.phase == 'tail' then
-		-- let the last move finish before handing back
-		dm.tail = dm.tail - 1
-		if dm.tail <= 0 then
+		-- Let the last move play out: hand back once P1 has stood in neutral (control, standing idle)
+		-- for dojo.demoNeutralHold frames, or after dojo.demoTailMax frames whatever P1 is doing.
+		dm.tail = dm.tail + 1
+		if ctrl() and stateNo() == 0 then
+			dm.neutral = dm.neutral + 1
+		else
+			dm.neutral = 0
+		end
+		if dm.neutral >= dojo.demoNeutralHold or dm.tail >= dojo.demoTailMax then
 			if dojo.f_demoOnly() then
 				-- demonstrations-only: round again until the player moves on
 				dojo.f_startDemo(dm.lesson)
@@ -5184,10 +5190,16 @@ function dojo.f_demoBegin()
 	dm.phase = 'playing'
 end
 
+-- After the script's last input: frames P1 must stand in neutral before the demo ends, and the most
+-- frames it waits for that (a move that never returns to neutral still hands back).
+dojo.demoNeutralHold = 20
+dojo.demoTailMax = 600
+
 function dojo.f_demoScriptDone()
 	if dojo.demo ~= nil then
 		dojo.demo.phase = 'tail'
-		dojo.demo.tail = 60
+		dojo.demo.tail = 0
+		dojo.demo.neutral = 0
 	end
 end
 
