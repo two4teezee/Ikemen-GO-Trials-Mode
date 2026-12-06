@@ -1824,6 +1824,11 @@ function dojo.f_buildMatch()
 		sub.first = 1
 		-- The Lesson List *is* the select view: hand the menu system our loop in place of its own.
 		sub.loop = function()
+			-- First frame since it was opened: start on the lesson being played.
+			if not sub.shown then
+				sub.shown = true
+				dojo.f_focusCurrentLesson(sub)
+			end
 			dojo.f_selectLoop(sub, false)
 		end
 	end
@@ -1923,6 +1928,7 @@ function dojo.f_dummySetup()
 		-- Frames the dummy stays on the ground between jumps in the jump dummy modes, set the same way.
 		mapSet('_iksys_dojoJumpInterval', dojo.data.lessons[dojo.data.currentlesson].jumpdelay or dojo.jumpDelayDefault)
 		mapSet('_iksys_dojoJumpDelay', 0)
+		mapSet('_iksys_dojoJumpHold', 0)
 		-- Acting dummies walk back to their dummypos distance first; corners and stand/crouch are left alone.
 		local t = dojo.data.lessons[dojo.data.currentlesson]
 		local acts = dojo.t_jumpModes[t.dummymode] or (t.buttonjam ~= nil and t.buttonjam ~= 'none')
@@ -3116,6 +3122,36 @@ function dojo.f_selectNodes()
 	return t
 end
 
+-- Cursor on the current lesson's row, with the window scrolled to centre it; left alone when the
+-- active filter hides that lesson.
+function dojo.f_focusCurrentLesson(node)
+	if dojo.data == nil or type(node.items) ~= 'table' then
+		return
+	end
+	if dojo.selectDirty then
+		dojo.f_refreshSelect()
+	end
+	for i, item in ipairs(node.items) do
+		if item.lesson ~= nil and item.lesson == dojo.data.currentlesson then
+			node.item = i
+			local visible = math.max(1, math.min(dojo.ui.menu.visibleitems or 1, #node.items))
+			-- f_scrollTo clamps this to the list when it draws.
+			node.first = math.max(1, i - math.floor((visible - 1) / 2))
+			return
+		end
+	end
+end
+
+-- The Lesson List refocuses on the current lesson each time it opens, so any frame it is not the
+-- pause menu page on show counts as closed. Checked from the match loop (unpaused) and from every
+-- other pause menu page (backing out to the root menu and in again).
+function dojo.f_listClosedCheck()
+	local node = dojo.listNode
+	if node ~= nil and (type(menu) ~= 'table' or menu.currentMenu == nil or menu.currentMenu[1] ~= node.loop) then
+		node.shown = false
+	end
+end
+
 -- After a filter change, both cursors go to the first uncleared lesson in the filter.
 function dojo.f_resetSelectCursors()
 	for _, node in ipairs(dojo.f_selectNodes()) do
@@ -3989,6 +4025,7 @@ function dojo.f_matchLoop()
 	-- Lay the canvas out for the current aspect; no-op once settled.
 	dojo.f_syncAspect()
 	dojo.f_shieldTick()
+	dojo.f_listClosedCheck()
 
 	if roundStart() then
 		dojo.f_cancelRecording()
@@ -4925,6 +4962,7 @@ function dojo.f_clearDummy()
 	mapSet('_iksys_dojoGuardMode', 0)
 	mapSet('_iksys_dojoDirection', 0)
 	mapSet('_iksys_dojoJumpDelay', 0)
+	mapSet('_iksys_dojoJumpHold', 0)
 	mapSet('_iksys_dojoAirJamState', 0)
 	player(1)
 end
@@ -6736,6 +6774,7 @@ elseif dojo.t_profiles.tutorial.enabled then
 	dojo.f_useProfile(dojo.t_profiles.tutorial)
 end
 hook.add("start.f_selectScreen", "f_dojoSelectScreen", dojo.f_selectScreen)
+hook.add("menu.menu.loop", "f_dojoListClosedCheck", dojo.f_listClosedCheck)
 -- Runs once selection settles, before the fight loads (listdisplay = select).
 hook.add("start.f_selectReset", "f_dojoSpeedrunReset", function()
 	dojo.f_cancelRecording()
