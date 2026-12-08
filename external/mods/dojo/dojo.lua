@@ -1997,8 +1997,11 @@ function dojo.f_drawer()
 		-- A demo's script starts here, on the frame the dummy's script or actions do, so the two always line up.
 		dojo.f_demoBegin()
 		local lesson = dojo.data.lessons[dojo.data.currentlesson]
-		if lesson ~= nil and not lesson.pagesSeen and not dojo.f_speedrunEnabled() and not dojo.f_demoActive() then
-			dojo.f_openPages(dojo.data.currentlesson)
+		-- The pages own the frame from here: nothing of the lesson (steps, glyphs, counter, extras) shows
+		-- until they're cleared.
+		if lesson ~= nil and not lesson.pagesSeen and not dojo.f_speedrunEnabled() and not dojo.f_demoActive()
+			and dojo.f_openPages(dojo.data.currentlesson) then
+			return
 		end
 	end
 
@@ -4119,6 +4122,10 @@ function dojo.f_matchLoop()
 			dojo.f_demoTick()
 		end
 		dojo.f_drawer()
+		-- The lesson's pages just opened: they own the frame, as on every frame they're up.
+		if dojo.f_pagesOpen() then
+			return
+		end
 		dojo.f_demoOnlyGuard()
 		player(1)
 		dojo.f_checker('root')
