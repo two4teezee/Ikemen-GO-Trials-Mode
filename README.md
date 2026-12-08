@@ -277,7 +277,7 @@ demoscript = 3:D, 2:D+F, 2:F+x, 1:_
 Set `RecordDemo` back to `false` before you ship.
 
 ### Demonstrations only
-With `TutorialDemonstrationsOnly = true` in `config.ini`, the tutorial modes (Game Tutorial, Character Guides, Combined Tutorial) only show lessons; the player never plays them. Trials is unaffected.
+With `GameTutorialDemonstrationsOnly = true` in `config.ini`, the Game Tutorial only shows lessons; the player never plays them. `CharacterGuidesDemonstrationsOnly = true` does the same for Character Guides. The Combined Tutorial is demonstrations-only only when both are `true`, since it mixes the two kinds of lesson. Trials is unaffected. The old single `TutorialDemonstrationsOnly` key is still read for either one left out.
 
 - Each lesson shows its instruction pages, then plays its `demoscript` on a loop under the DEMO banner. The player's controller stays off.
 - On the pages, the menu's done key turns the page and the cancel key goes back one.
@@ -561,7 +561,8 @@ Each mode family has its own save file, written the moment something is cleared:
 | `TutorialStage` | tutorials | A stage always used. Blank: picked on the select screen. |
 | `SystemTutorial` | tutorials | Game-wide lesson files, comma-separated, relative to the Ikemen folder. Blank: character lessons only. |
 | `RecordDemo` | all | `true` adds Record Demo and Record Dummy to the pause menus. For authors; leave it `false` when shipping. |
-| `TutorialDemonstrationsOnly` | tutorials | `true` turns every tutorial mode into a walkthrough the player watches rather than plays (see [Demonstrations only](#demonstrations-only)). Default `false`. |
+| `GameTutorialDemonstrationsOnly` | tutorials | `true` turns the Game Tutorial into a walkthrough the player watches rather than plays (see [Demonstrations only](#demonstrations-only)). Default `false`. |
+| `CharacterGuidesDemonstrationsOnly` | tutorials | The same for Character Guides. The Combined Tutorial follows suit only when both are `true`. Default `false`. |
 
 These settings are independent of training mode's `TrainingChar` and `TrainingStage`.
 

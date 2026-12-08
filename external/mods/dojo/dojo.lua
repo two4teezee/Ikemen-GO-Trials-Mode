@@ -5277,15 +5277,27 @@ dojo.recordPath = 'save/dojo_demo.txt'
 ----------------------------------------------------------------
 -- Demonstrations only
 ----------------------------------------------------------------
--- TutorialDemonstrationsOnly: tutorial tracks show pages then a looping demo, controller off. Only the
--- Game Tutorial records clears, when the player moves on off a demo (f_demoOnlyNext).
+-- GameTutorialDemonstrationsOnly / CharacterGuidesDemonstrationsOnly: that track shows pages then a
+-- looping demo, controller off. The Combined Tutorial does so only when both are on, as it mixes the two.
+-- TutorialDemonstrationsOnly, the old single toggle, stands in for either one left out.
+-- Only the Game Tutorial records clears, when the player moves on off a demo (f_demoOnlyNext).
 do
-	local v = tostring(dojo.ini.Config.TutorialDemonstrationsOnly or ''):lower()
-	dojo.demoOnlyEnabled = v == 'true' or v == '1' or v == 'yes'
+	local cfg = dojo.ini.Config
+	local function f_on(key)
+		local v = cfg[key]
+		if v == nil or v == '' then
+			v = cfg.TutorialDemonstrationsOnly
+		end
+		v = tostring(v or ''):lower()
+		return v == 'true' or v == '1' or v == 'yes'
+	end
+	local game = f_on('GameTutorialDemonstrationsOnly')
+	local chars = f_on('CharacterGuidesDemonstrationsOnly')
+	dojo.t_demoOnlyTracks = {game = game, chars = chars, combined = game and chars}
 end
 
 function dojo.f_demoOnly()
-	return dojo.demoOnlyEnabled and dojo.profile ~= nil and dojo.profile.id == 'tutorial'
+	return dojo.profile ~= nil and dojo.profile.id == 'tutorial' and dojo.t_demoOnlyTracks[dojo.track] == true
 end
 
 -- Whether a lesson is offered at all: in demonstrations-only, only one with a demo to show.
@@ -5296,7 +5308,7 @@ function dojo.f_lessonOffered(lesson)
 	end
 	if not t_demoOnlyWarned[lesson] then
 		t_demoOnlyWarned[lesson] = true
-		print('Dojo: "' .. tostring(lesson.name) .. '" has no demoscript, so TutorialDemonstrationsOnly leaves it out.')
+		print('Dojo: "' .. tostring(lesson.name) .. '" has no demoscript, so demonstrations-only leaves it out.')
 	end
 	return false
 end

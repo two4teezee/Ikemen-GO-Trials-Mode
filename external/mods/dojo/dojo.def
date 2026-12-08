@@ -50,8 +50,7 @@ fadeout.col = {0, 0, 0}
 fadeout.anim = -1
 
 ; TITLE OPTIONS -------------------------------------------------------
-; Sets the position, font, scale, and background for the title of the 
-; current trial or tutorial.
+; Sets the position, font, scale, and background for the title of the current trial or tutorial.
 ;
 ; title.<layout>.anchor - left | center | right - which edge of the screen the title is anchored to. Enables consistent position regardless of aspect ratio.
 ; title.<layout>.text.* - text options for the title, including font, scale, and color.
@@ -572,7 +571,7 @@ instructions.bg.layerno = 2
 
 instructions.title.offset = 0,-150
 instructions.title.font = 4,0,0, 255, 220, 120
-instructions.title.scale = 2,2
+instructions.title.scale = 1,1
 instructions.title.font.height = -1
 instructions.title.text = "%s"
 instructions.title.layerno = 2
@@ -615,8 +614,7 @@ instructions.front.anim = -1
 instructions.front.layerno = 2
 
 ; HINT ---------------------------------------------------------------------
-; Displayed when the player has failed a trial or lesson hintafter times, 
-; pointing them at the hint text. 
+; Displayed when the player has failed a trial or lesson hintafter times, pointing them at the hint text. 
 ;
 ; hint.text.*: specify text, offset, font type, scale, and display time
 ; hint.bg.*: optional background displayed behind text; standard options for background elements, etc.
@@ -636,8 +634,7 @@ hint.bg.anim = -1
 hint.bg.layerno = 0
 
 ; DEMONSTRATION -------------------------------------------------------------
-; When a recorded demonstration is available and is being played, these UI 
-; elements are drawn. 
+; When a recorded demonstration is available and is being played, these UI elements are drawn. 
 ;
 ; demo.text.*: specify text, offset, font type, scale, and display time to indicate that a demo is playing
 ; demo.bg.*: background displayed behind text; standard options for background elements, etc.
